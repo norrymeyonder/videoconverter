@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colab AI Video Smoother Guide</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px 40px;
+            background-color: #1e1e1e;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        h1 {
+            color: #4CAF50;
+            text-align: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #64B5F6;
+            margin-top: 30px;
+        }
+        p {
+            font-size: 16px;
+        }
+        .step-box {
+            background-color: #252526;
+            padding: 15px;
+            border-left: 4px solid #4CAF50;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .code-container {
+            position: relative;
+            background-color: #000000;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border: 1px solid #333;
+            overflow-x: auto;
+        }
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+        code {
+            font-family: 'Courier New', Courier, monospace;
+            color: #9CDCFE;
+            font-size: 15px;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .copy-btn:hover {
+            background-color: #45a049;
+        }
+        .note {
+            background-color: #332b00;
+            border-left: 4px solid #FFC107;
+            padding: 10px 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>AI Video Smoother Guide (Normal Speed)</h1>
+    <p>Yeh guide aapki 24fps video ko AI (RIFE) ka use karke bina speed kharab kiye (normal 1x speed par) smooth banayegi.</p>
+
+    <div class="step-box">
+        <h2>Step 1: Colab Setup & Video Upload</h2>
+        <p>1. Google Colab open karein.<br>
+           2. <b>Runtime -> Change runtime type</b> mein jakar hardware accelerator ko <b>T4 GPU</b> set karein.<br>
+           3. Apni original video ko <b>video.mp4</b> naam dekar left side 'Files' panel mein upload karein.</p>
+    </div>
+
+    <div class="step-box">
+        <h2>Step 2: AI Installation & Error Fixes</h2>
+        <p>Ek naya code cell banayein, niche diya code paste karein aur Run dabayein. Yeh AI install karega aur sabhi errors fix karega.</p>
+        <div class="code-container">
+            <button class="copy-btn" onclick="copyCode(this, 'code1')">Copy Code</button>
+<pre><code id="code1"># 1. RIFE AI Download aur setup
+!git clone https://github.com/hzwer/Practical-RIFE.git
+%cd /content/Practical-RIFE
+!pip install -r requirements.txt
+!pip install sk-video
+
+# 2. Missing Files aur Errors Fix Karna
+!rm -rf train_log
+!mkdir train_log
+!wget -q -O train_log/flownet.pkl https://huggingface.co/Isi99999/Frame_Interpolation_Models/resolve/main/4.25/train_log/flownet.pkl
+!wget -q -O train_log/RIFE_HDv3.py https://huggingface.co/Isi99999/Frame_Interpolation_Models/resolve/main/4.25/train_log/RIFE_HDv3.py
+!wget -q -O train_log/IFNet_HDv3.py https://huggingface.co/Isi99999/Frame_Interpolation_Models/resolve/main/4.25/train_log/IFNet_HDv3.py
+!wget -q -O train_log/refine.py https://huggingface.co/Isi99999/Frame_Interpolation_Models/resolve/main/4.25/train_log/refine.py
+!touch train_log/__init__.py
+
+# 3. NumPy Bypass Patch (Naye Colab version ke liye)
+!python -c "content = open('inference_video.py').read(); open('inference_video.py', 'w').write('import numpy as np\nnp.float = float\nnp.int = int\n' + content) if 'np.float = float' not in content else None"
+print("Setup Complete! Ab next step run karein.")</code></pre>
+        </div>
+    </div>
+
+    <div class="step-box">
+        <h2>Step 3: Run AI for Smooth Video (Normal 1x Speed)</h2>
+        <p>Ek naya cell banayein aur yeh code run karein. Yeh video ko 2x frames (48fps) mein badal dega jisse smooth ho jayegi aur speed bilkul 1x normal rahegi. (Isme color grading nahi hai).</p>
+        <div class="code-container">
+            <button class="copy-btn" onclick="copyCode(this, 'code2')">Copy Code</button>
+<pre><code id="code2">%cd /content/Practical-RIFE
+
+# AI se video ko smooth karna (Normal 1x speed par)
+!python inference_video.py --video /content/video.mp4 --multi 2 --output /content/video_smooth_1x.mp4
+print("Smooth video ready ho gayi hai!")</code></pre>
+        </div>
+        <div class="note"><b>Result:</b> Ab left panel mein <b>video_smooth_1x.mp4</b> file ban jayegi. Aap ise seedha download kar sakte hain!</div>
+    </div>
+
+    <div class="step-box">
+        <h2>Step 4 (Optional): Strictly 60FPS Convert Karna</h2>
+        <p>Agar aapko video editing software ke liye exactly 60fps file hi chahiye, toh Step 3 ke baad ek naye cell mein is code ko chalayein:</p>
+        <div class="code-container">
+            <button class="copy-btn" onclick="copyCode(this, 'code3')">Copy Code</button>
+<pre><code id="code3">!ffmpeg -y -i /content/video_smooth_1x.mp4 -r 60 -c:v libx264 -preset fast -crf 18 -c:a copy /content/video_final_60fps.mp4
+print("Final 60fps video ready hai!")</code></pre>
+        </div>
+        <div class="note">File <b>video_final_60fps.mp4</b> ko left panel se download kar lein.</div>
+    </div>
+
+</div>
+
+<script>
+    function copyCode(button, id) {
+        var codeElement = document.getElementById(id);
+        var textToCopy = codeElement.innerText;
+        
+        navigator.clipboard.writeText(textToCopy).then(function() {
+            var originalText = button.innerText;
+            button.innerText = 'Copied!';
+            button.style.backgroundColor = '#2E7D32';
+            
+            setTimeout(function() {
+                button.innerText = originalText;
+                button.style.backgroundColor = '#4CAF50';
+            }, 2000);
+        }).catch(function(err) {
+            console.error('Error copying text: ', err);
+            button.innerText = 'Failed';
+        });
+    }
+</script>
+
+</body>
+</html>
